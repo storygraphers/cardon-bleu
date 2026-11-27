@@ -1,0 +1,47 @@
+# Deploys the site to the live host (all-inkl.com) via FTPS after every push to main.
+# Only changed files are uploaded; the action keeps a small state file on the server
+# (.ftp-deploy-sync-state.json) to know what is already there.
+#
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   FTP_SERVER      e.g. w0xxxxxx.kasserver.com
+#   FTP_USERNAME    ideally an FTP sub-account limited to the site's folder
+#   FTP_PASSWORD
+#   FTP_SERVER_DIR  document root on the server, must end with "/" (e.g. "/" for a sub-account)
+
+name: Deploy to live
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Upload via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          protocol: ftps
+          port: 21
+          security: strict
+          # Repo-only files stay off the server (.git*, .github are excluded too)
+          exclude: |
+            **/.git*
+            **/.git*/**
+            README.md
+            LICENSE

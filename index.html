@@ -822,7 +822,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.2.1';
   const REPO_URL = 'https://github.com/storygraphers/cardon-bleu';
   const KEY = 'cardon-bleu';
   const LEGACY_KEYS = ['copy-ready-cards', 'snippet-cards-v2', 'snippet-cards-v1']; // read once, from the project's earlier names
@@ -1318,12 +1318,12 @@
     window.removeEventListener('pointercancel', endDrag);
 
     if (target) {
-      // Move the card to another tab (inserted at the top)
+      // Move the card to another tab (appended at the end, like a new card)
       target.classList.remove('drop');
       const to = state.tabs.find(t => t.id === target.dataset.id);
       const from = card._tab;
       from.cards = from.cards.filter(c => c !== card._card);
-      to.cards.unshift(card._card);
+      to.cards.push(card._card);
       ph.remove();
       card.remove();
       target.classList.remove('received');

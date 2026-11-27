@@ -34,6 +34,7 @@ icons/                favicon, app icons and the social preview image
 robots.txt            search engine rules
 sitemap.xml           sitemap for search engines
 .htaccess             security headers and caching (Apache / LiteSpeed)
+.github/workflows/    deploys to the live host via FTPS on every push to main
 ```
 
 For local development with all features turned on:
