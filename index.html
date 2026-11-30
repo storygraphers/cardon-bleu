@@ -599,6 +599,14 @@
     .tab { font-size: 15px; padding: 0 24px; }
     .tab-add { margin-right: 10px; }
   }
+  /* Touch devices: iOS Safari zooms into any field under 16px when it gets focus.
+     Editable text gets 16px there; desktop (fine pointer) keeps its sizes. */
+  @media (pointer: coarse) {
+    .note, .card textarea { font-size: 16px; }
+  }
+  @media (pointer: coarse) and (max-width: 560px) {
+    .tab.editing { font-size: 16px; } /* tabs are 15px here, 17px (already fine) above */
+  }
   @media (prefers-reduced-motion: reduce) {
     .pill, main, .tab, .card.dragging { transition: none !important; }
   }
@@ -1201,7 +1209,7 @@
   document.addEventListener('paste', e => {
     if (help.open || drag) return;
     const target = e.target instanceof Element ? e.target : null;
-    if (target?.closest('input, textarea, [contenteditable="true"]')) return; // normal paste into a field
+    if (e.defaultPrevented || target?.closest('input, textarea') || target?.isContentEditable) return; // normal paste into a field (incl. tab rename)
     const text = (e.clipboardData?.getData('text/plain') || '').trim();
     if (!text) return; // nothing usable, e.g. an image
     e.preventDefault();
