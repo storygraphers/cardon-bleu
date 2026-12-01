@@ -830,7 +830,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.2.1';
+  const APP_VERSION = '1.3.0';
   const REPO_URL = 'https://github.com/storygraphers/cardon-bleu';
   const KEY = 'cardon-bleu';
   const LEGACY_KEYS = ['copy-ready-cards', 'snippet-cards-v2', 'snippet-cards-v1']; // read once, from the project's earlier names
@@ -1192,7 +1192,8 @@
     btn._t = setTimeout(() => btn.classList.remove('copied'), 1400);
   }
 
-  $('#addBtn').addEventListener('click', () => {
+  // Empty new card, ready for typing. block: where to scroll it ('nearest' on desktop)
+  function addEmptyCard(block = 'nearest') {
     if (grid.classList.contains('out')) { clearTimeout(switchTimer); renderCards(); grid.classList.remove('out'); }
     const t = activeTab();
     const c = { id: uid(), text: '', note: '' };
@@ -1202,7 +1203,42 @@
     grid.appendChild(el);
     autosize(el.querySelector('textarea'));
     el.querySelector('textarea').focus({ preventScroll: true });
-    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block }));
+  }
+
+  // New card filled with text: saved right away, not in editing mode, briefly shows the editing ring
+  function addTextCard(text, block = 'nearest') {
+    if (grid.classList.contains('out')) { clearTimeout(switchTimer); renderCards(); grid.classList.remove('out'); }
+    const t = activeTab();
+    const c = { id: uid(), text, note: '' };
+    t.cards.push(c);
+    save();
+    grid.querySelector('.empty')?.remove();
+    const el = createCard(c, t);
+    grid.appendChild(el);
+    autosize(el.querySelector('textarea'));
+    el.classList.add('pasted');
+    requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block }));
+    setTimeout(() => {
+      el.classList.add('pasted-fade');
+      el.classList.remove('pasted');
+      setTimeout(() => el.classList.remove('pasted-fade'), 800);
+    }, 1200);
+  }
+
+  /* Big +: on touch devices it first tries the clipboard (no keyboard shortcut to paste there).
+     Desktop (fine pointer) keeps the plain empty card. */
+  const touchUI = matchMedia('(pointer: coarse)');
+  let readingClipboard = false;
+  $('#addBtn').addEventListener('click', async () => {
+    if (!touchUI.matches || !navigator.clipboard?.readText) { addEmptyCard(); return; }
+    if (readingClipboard) return; // iOS shows its own "Paste" bubble; ignore repeated taps meanwhile
+    readingClipboard = true;
+    let text = '';
+    try { text = (await navigator.clipboard.readText()).trim(); } catch {} // denied or unavailable: empty card
+    readingClipboard = false;
+    if (text) addTextCard(text, 'center');
+    else addEmptyCard('center');
   });
 
   /* ---------- Paste on the page: Cmd/Ctrl+V outside any text field creates a new card ---------- */
@@ -1213,22 +1249,7 @@
     const text = (e.clipboardData?.getData('text/plain') || '').trim();
     if (!text) return; // nothing usable, e.g. an image
     e.preventDefault();
-    if (grid.classList.contains('out')) { clearTimeout(switchTimer); renderCards(); grid.classList.remove('out'); }
-    const t = activeTab();
-    const c = { id: uid(), text, note: '' };
-    t.cards.push(c);
-    save(); // stored right away, the card is not left in editing mode
-    grid.querySelector('.empty')?.remove();
-    const el = createCard(c, t);
-    grid.appendChild(el);
-    autosize(el.querySelector('textarea'));
-    el.classList.add('pasted');
-    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    setTimeout(() => {
-      el.classList.add('pasted-fade');
-      el.classList.remove('pasted');
-      setTimeout(() => el.classList.remove('pasted-fade'), 800);
-    }, 1200);
+    addTextCard(text);
   });
 
   /* ---------- Drag & drop (pointer events, works with touch) ---------- */
