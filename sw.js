@@ -1,16 +1,17 @@
 /* Service worker for Cardon bleu
-   Makes the page available offline. It caches only the page itself and its icons.
+   Makes the page available offline. It caches only the page itself, its icons and the QR code library.
    The cards themselves live exclusively in the browser's localStorage.
    Strategy: load the page from the network first (updates show up right away), fall back to the cache offline. */
 
-const CACHE = 'cardon-bleu-v4';
+const CACHE = 'cardon-bleu-v5';
 const ASSETS = [
   'manifest.webmanifest',
   'icons/favicon.svg',
   'icons/apple-touch-icon.png',
   'icons/app-icon-192.png',
   'icons/app-icon-512.png',
-  'icons/app-icon-maskable-512.png'
+  'icons/app-icon-maskable-512.png',
+  'vendor/qrcode.js'
 ];
 
 self.addEventListener('install', event => {

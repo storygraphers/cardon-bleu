@@ -261,7 +261,7 @@
   }
   .menu[hidden] { display: none; }
   .menu button {
-    display: block; width: 100%;
+    display: flex; align-items: center; gap: 12px; width: 100%;
     padding: 13px 18px;
     border: 0; border-radius: 12px;
     background: transparent;
@@ -270,6 +270,74 @@
   }
   .menu button:hover, .menu button:focus-visible { background: var(--surface-2); outline: none; }
   .menu hr { border: 0; height: 1px; margin: 6px 12px; background: var(--line); }
+  .menu button[hidden] { display: none; }
+  .menu button svg { width: 18px; height: 18px; flex: none; opacity: .7; }
+
+  /* ---------- Small dialogs: share as link / QR, import, undo ---------- */
+  .sheet {
+    width: min(460px, calc(100% - 2 * var(--gutter)));
+    max-height: calc(100% - 2 * var(--gutter));
+    margin: auto; padding: 0; border: 0;
+    border-radius: 24px;
+    background: var(--sheet-bg); color: var(--text);
+    box-shadow: var(--shadow-lift);
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .sheet h2:focus { outline: none; }
+  .sheet .pick-title { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+  .sheet::backdrop { background: var(--backdrop); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .sheet-body { padding: 28px 28px 24px; font-size: 15px; line-height: 1.5; }
+  .sheet h2 { margin: 0 0 10px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+  .sheet p { margin: 0 0 12px; }
+  .sheet .muted { color: var(--muted-strong); }
+  .sheet .warn { padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  .sheet-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  .sheet-actions .notice-btn, .btn-ghost { height: 42px; padding: 0 20px; font-size: 15px; }
+  .btn-ghost {
+    border: 1px solid var(--nav-line); border-radius: 999px;
+    background: transparent; color: var(--text);
+    cursor: pointer;
+  }
+  .btn-ghost:hover { border-color: var(--text); }
+  .btn-ghost:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .btn-ghost.danger { border-color: var(--accent); }
+  .btn-ghost.danger:hover { background: var(--accent); color: var(--accent-fg); }
+  .notice-btn:disabled, .btn-ghost:disabled { opacity: .45; cursor: default; }
+  .counts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 4px; }
+  .counts div { padding: 12px 16px; border-radius: 14px; background: var(--surface); }
+  .counts b { display: block; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .counts span { color: var(--muted-strong); font-size: 13px; }
+
+  /* Card picker in the share dialog */
+  .picker { margin: 10px 0 0; border-top: 1px solid var(--line); }
+  .picker fieldset { margin: 0; padding: 4px 0 8px; border: 0; border-bottom: 1px solid var(--line); }
+  .picker label { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 2px; cursor: pointer; }
+  .picker label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picker .pick-tab { font-weight: 600; }
+  .picker .pick-card { padding-left: 28px; color: var(--muted-strong); }
+  .picker input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+  .pick-all { display: flex; gap: 16px; margin-top: 10px; font-size: 14px; }
+  .pick-all button { padding: 0; border: 0; background: none; color: var(--blue); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .share-size { margin: 14px 0 0; font-size: 14px; }
+  .qr { display: grid; place-items: center; margin: 8px 0 0; }
+  .qr svg { width: min(100%, 260px); height: auto; border-radius: 10px; shape-rendering: crispEdges; }
+  .qr[hidden] { display: none; }
+
+  /* Toast after an import, with Undo */
+  .toast {
+    position: fixed; z-index: 30; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px;
+    max-width: calc(100% - 2 * var(--gutter));
+    padding: 8px 8px 8px 20px;
+    border-radius: 999px;
+    background: var(--pill-bg); color: var(--pill-fg);
+    box-shadow: var(--shadow-lift);
+    font-size: 14px;
+  }
+  .toast[hidden] { display: none; }
+  .toast .notice-btn { background: var(--bg); color: var(--text); }
+  .toast .mini { border-color: currentColor; color: inherit; }
 
   /* ---------- Help modal (Swiss grid) ---------- */
   html:has(dialog[open]) { overflow: hidden; }
@@ -376,6 +444,7 @@
   .h-sec-body { grid-column: 4 / -1; }
   .h-sec-wide { grid-column: 1 / -1; align-self: start; margin-top: 24px; }
   .h-sec p { margin: 0 0 12px; }
+  .nowrap { white-space: nowrap; }
   .h-sec-body > :last-child { margin-bottom: 0; }
   .h-sec ul { list-style: none; margin: 0 0 12px; padding: 0; }
   .h-sec li { position: relative; margin: 4px 0; padding-left: 20px; }
@@ -637,11 +706,46 @@
 </nav>
 
 <div class="menu" id="menu" role="menu" hidden>
-  <button role="menuitem" id="helpBtn">Help &amp; tips</button>
-  <button role="menuitem" id="themeBtn"><span class="theme-dark">Dark mode</span><span class="theme-light">Light mode</span></button>
+  <!-- Icons: Lucide (lucide.dev, ISC license), inlined -->
+  <button role="menuitem" id="helpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Help &amp; tips</button>
+  <button role="menuitem" id="themeBtn"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span class="theme-dark">Dark mode</span><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-light">Light mode</span></button>
   <hr>
-  <button role="menuitem" id="exportBtn">Export as JSON</button>
-  <button role="menuitem" id="importBtn">Import JSON …</button>
+  <button role="menuitem" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span id="exportLabel">Export as JSON</span></button>
+  <button role="menuitem" id="linkBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>Share as link / QR …</button>
+  <button role="menuitem" id="importBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>Import JSON …</button>
+  <button role="menuitem" id="undoImportBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg>Undo last import …</button>
+</div>
+
+<dialog class="sheet" id="shareDlg" aria-labelledby="shareTitle">
+  <div class="sheet-body">
+    <h2 id="shareTitle" tabindex="-1" autofocus>Share as link / QR</h2>
+    <p class="muted">The cards travel inside the link itself – nothing is uploaded anywhere. Open it on your other device to import them.</p>
+    <p class="muted" id="shareVia" hidden>This copy runs only on this computer, so the link opens the online version: <b class="nowrap">cardon-bleu.storygraphers.digital</b>. The cards are in the link and arrive there.</p>
+    <div class="qr" id="qr" hidden></div>
+    <p class="share-size" id="shareSize" aria-live="polite"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" id="shareClose">Close</button>
+      <button type="button" class="btn-ghost" id="shareLinkBtn" hidden>Share link …</button>
+      <button type="button" class="notice-btn" id="copyLinkBtn">Copy link</button>
+    </div>
+    <h3 class="pick-title">Which cards?</h3>
+    <div class="pick-all"><button type="button" data-pick="all">Select all</button><button type="button" data-pick="none">Select none</button></div>
+    <div class="picker" id="picker"></div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="importDlg" aria-labelledby="importTitle">
+  <div class="sheet-body">
+    <h2 id="importTitle"></h2>
+    <div id="importBody"></div>
+    <div class="sheet-actions" id="importActions"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden>
+  <span id="toastText"></span>
+  <button type="button" class="notice-btn" id="toastUndo">Undo</button>
+  <button type="button" class="mini" id="toastClose" title="Dismiss" aria-label="Dismiss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 <dialog class="help" id="help" aria-labelledby="helpTitle">
   <div class="help-wrap">
@@ -659,13 +763,14 @@
         <span class="h-toc-label">Contents</span>
         <ol>
           <li><a href="#h-who"><span>01</span>Who is it for?</a></li>
-          <li><a href="#h-storage"><span>02</span>Where are my cards?</a></li>
-          <li><a href="#h-browser"><span>03</span>Which browser?</a></li>
-          <li><a href="#h-install"><span>04</span>Install as an app</a></li>
-          <li><a href="#h-offline"><span>05</span>No internet?</a></li>
-          <li><a href="#h-private"><span>06</span>Private windows</a></li>
-          <li><a href="#h-keys"><span>07</span>Handy shortcuts</a></li>
-          <li><a href="#h-refresh"><span>08</span>Need a refresher?</a></li>
+          <li><a href="#h-storage"><span>02</span>Where are my cards stored?</a></li>
+          <li><a href="#h-share"><span>03</span>Share between devices</a></li>
+          <li><a href="#h-browser"><span>04</span>Which browser?</a></li>
+          <li><a href="#h-install"><span>05</span>Install as an app</a></li>
+          <li><a href="#h-offline"><span>06</span>No internet?</a></li>
+          <li><a href="#h-private"><span>07</span>Private windows</a></li>
+          <li><a href="#h-keys"><span>08</span>Handy shortcuts</a></li>
+          <li><a href="#h-refresh"><span>09</span>Need a refresher?</a></li>
         </ol>
       </nav>
 
@@ -695,12 +800,27 @@
               <li>Clearing your browsing data deletes your cards.</li>
               <li>If you open the file straight from your computer (not via a web address) and then move or rename it, some browsers won’t find your cards anymore. Move it back and they reappear.</li>
             </ul>
-            <p><b>So make a backup now and then:</b> <kbd>···</kbd> → <i>Export as JSON</i> saves everything into one file. <i>Import JSON</i> brings it back – in any browser, on any device.</p>
+            <p><b>So make a backup now and then:</b> <kbd>···</kbd> → <i>Export as JSON</i> saves everything into one file (on a phone: <i>Share as JSON</i>, e.g. via AirDrop or mail). <i>Import JSON</i> brings it back – in any browser, on any device.</p>
+          </div>
+        </section>
+
+        <section class="h-sec" id="h-share">
+          <div class="h-sec-head"><span class="h-num">03</span><h3>Share between devices</h3></div>
+          <div class="h-sec-body">
+            <p>Got a snippet on your computer that you need on your phone – or the other way round? <kbd>···</kbd> → <i>Share as link / QR</i>.</p>
+            <ul>
+              <li>Pick the cards: all of them, whole tabs or single cards.</li>
+              <li>Scan the QR code with the other device, or copy the link and send it to yourself.</li>
+              <li>The cards travel inside the link itself – nothing is uploaded, no account needed.</li>
+              <li>The link opens the online version at <span class="nowrap">cardon-bleu.storygraphers.digital</span>. So it also works when you share from a copy on your computer.</li>
+            </ul>
+            <p>A QR code holds only a few cards. For more, copy the link – or for everything, use the file: <kbd>···</kbd> → <i>Export as JSON</i> (on a phone: <i>Share as JSON</i>).</p>
+            <p><b>Every import asks first:</b> add the cards to yours (cards you already have are skipped) or replace everything. Changed your mind? <kbd>···</kbd> → <i>Undo last import</i>.</p>
           </div>
         </section>
 
         <section class="h-sec" id="h-browser">
-          <div class="h-sec-head"><span class="h-num">03</span><h3>Which browser?</h3></div>
+          <div class="h-sec-head"><span class="h-num">04</span><h3>Which browser?</h3></div>
           <div class="h-sec-body">
             <p>Every modern browser works. They differ in how long they keep your cards and whether you can install the page as an app.</p>
           </div>
@@ -724,7 +844,7 @@
         </section>
 
         <section class="h-sec" id="h-install">
-          <div class="h-sec-head"><span class="h-num">04</span><h3>Install it as an app?</h3></div>
+          <div class="h-sec-head"><span class="h-num">05</span><h3>Install it as an app?</h3></div>
           <div class="h-sec-body">
             <p>When the page runs on a website (https), you can add it to your desktop, Dock or home screen. It then opens in its own window with its own icon, like a small program. That’s handy on a computer too: one click from the Dock or taskbar, no browser tab to hunt for, and it sits neatly next to your editor, chat or game.</p>
             <dl class="h-rows">
@@ -754,14 +874,14 @@
         </section>
 
         <section class="h-sec" id="h-offline">
-          <div class="h-sec-head"><span class="h-num">05</span><h3>No internet?</h3></div>
+          <div class="h-sec-head"><span class="h-num">06</span><h3>No internet?</h3></div>
           <div class="h-sec-body">
             <p>Once you’ve opened the website version, it also loads without internet. Your changes are saved on your device either way. Opened as a file from your computer, it never needs internet at all.</p>
           </div>
         </section>
 
         <section class="h-sec" id="h-private">
-          <div class="h-sec-head"><span class="h-num">06</span><h3>Private / incognito windows</h3></div>
+          <div class="h-sec-head"><span class="h-num">07</span><h3>Private / incognito windows</h3></div>
           <div class="h-sec-body">
             <p>The page works in a private window too, but that window has its own, temporary memory:</p>
             <ul>
@@ -774,7 +894,7 @@
         </section>
 
         <section class="h-sec" id="h-keys">
-          <div class="h-sec-head"><span class="h-num">07</span><h3>Handy shortcuts</h3></div>
+          <div class="h-sec-head"><span class="h-num">08</span><h3>Handy shortcuts</h3></div>
           <div class="h-sec-body">
             <dl class="h-rows">
               <dt>Round button on a card</dt><dd>Copy its content</dd>
@@ -791,7 +911,7 @@
         </section>
 
         <section class="h-sec" id="h-refresh">
-          <div class="h-sec-head"><span class="h-num">08</span><h3>Need a refresher?</h3></div>
+          <div class="h-sec-head"><span class="h-num">09</span><h3>Need a refresher?</h3></div>
           <div class="h-sec-body">
             <p>Bring back the Onboarding tab with all its cards. Your own tabs stay untouched.</p>
             <button class="notice-btn" id="onboardBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>Show onboarding again</button>
@@ -831,7 +951,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.3.0';
+  const APP_VERSION = '1.4.0';
   const REPO_URL = 'https://github.com/storygraphers/cardon-bleu';
   const KEY = 'cardon-bleu';
   const LEGACY_KEYS = ['copy-ready-cards', 'snippet-cards-v2', 'snippet-cards-v1']; // read once, from the project's earlier names
@@ -847,7 +967,8 @@
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} }
   };
 
   /* ---------- Data ---------- */
@@ -877,7 +998,8 @@
     { note: '5 · Sort & move', text: 'Drag the dotted handle to\nsort cards. Drop a card on\na tab to move it there.' },
     { note: '6 · Delete a card', text: 'Empty the text and the note,\nthen click outside. Gone.' },
     { note: '7 · Your data', text: 'Cards live only in this\nbrowser – nothing is sent\nanywhere. Back up via\n··· → Export as JSON.' },
-    { note: '8 · Need more?', text: '··· → Help & tips explains\nbrowsers, apps and backups.\n\nDone here? Double-click\n“Onboarding” and hit ×.' }
+    { note: '8 · Phone ⇄ computer', text: '··· → Share as link / QR.\nScan the code with your\nother device – the cards\ncome along. Nothing is\nuploaded.' },
+    { note: '9 · Need more?', text: '··· → Help & tips explains\nbrowsers, apps and backups.\n\nDone here? Double-click\n“Onboarding” and hit ×.' }
   ];
 
   function load() {
@@ -1244,7 +1366,7 @@
 
   /* ---------- Paste on the page: Cmd/Ctrl+V outside any text field creates a new card ---------- */
   document.addEventListener('paste', e => {
-    if (help.open || drag) return;
+    if (document.querySelector('dialog[open]') || drag) return;
     const target = e.target instanceof Element ? e.target : null;
     if (e.defaultPrevented || target?.closest('input, textarea') || target?.isContentEditable) return; // normal paste into a field (incl. tab rename)
     const text = (e.clipboardData?.getData('text/plain') || '').trim();
@@ -1391,17 +1513,392 @@
   document.addEventListener('pointerdown', e => { if (!menu.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); menuBtn.focus(); } });
 
-  $('#exportBtn').addEventListener('click', () => {
-    closeMenu();
-    const blob = new Blob([JSON.stringify(serialize(), null, 2)], { type: 'application/json' });
+  /* ---------- Share & import ---------- */
+  const SITE_URL = 'https://cardon-bleu.storygraphers.digital/';
+  const BACKUP_KEY = KEY + '-before-import';   // copy of the cards from before the last import (for Undo)
+  const QR_MAX = 2900;        // a QR code holds about 2,900 bytes
+  const LINK_MAX = 80000;     // iOS Safari stops at about 80,000 characters
+  const UNPACK_MAX = 5e6;     // safety limit for unpacked link data
+  const countCards = s => s.tabs.reduce((n, t) => n + t.cards.length, 0);
+  const plural = (n, w) => `${n.toLocaleString('en')} ${w}${n === 1 ? '' : 's'}`;
+  const fmtBytes = n => n < 1000 ? `${n} bytes` : `${(n / 1000).toFixed(1)} KB`;
+  const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  // Phones and tablets get the system share sheet for the backup file; desktop keeps the download
+  const useShareSheet = () => touchUI.matches && typeof navigator.share === 'function';
+  const exportBtn = $('#exportBtn');
+  const exportLabel = $('#exportLabel');
+  if (useShareSheet()) {
+    exportLabel.textContent = 'Share as JSON …';
+    exportBtn.querySelector('svg').innerHTML = '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>';
+  }
+
+  function downloadJSON(json, name) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `cardon-bleu-${new Date().toISOString().slice(0, 10)}.json`;
+    a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  exportBtn.addEventListener('click', async () => {
+    closeMenu();
+    const json = JSON.stringify(serialize(), null, 2);
+    const name = `cardon-bleu-${new Date().toISOString().slice(0, 10)}.json`;
+    if (useShareSheet()) {
+      let data = null;
+      try {
+        const file = new File([json], name, { type: 'application/json' });
+        if (navigator.canShare?.({ files: [file] })) data = { files: [file] };
+      } catch {}
+      try { await navigator.share(data || { title: 'Cardon bleu cards', text: json }); return; }
+      catch (e) { if (e?.name === 'AbortError') return; } // closed by the user; anything else: fall back to the download
+    }
+    downloadJSON(json, name);
   });
 
   $('#importBtn').addEventListener('click', () => { closeMenu(); fileIn.click(); });
+
+  /* Link format: <page>#share=<d|j><base64url>. d = deflate-raw compressed JSON, j = plain JSON.
+     The fragment after # never reaches a server. */
+  const b64url = bytes => {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const unb64url = str => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
+
+  async function pipe(bytes, transform) {
+    const reader = new Blob([bytes]).stream().pipeThrough(transform).getReader();
+    const parts = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > UNPACK_MAX) { reader.cancel(); throw new Error('too big'); }
+      parts.push(value);
+    }
+    const out = new Uint8Array(size);
+    let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+  async function pack(data) {
+    const bytes = new TextEncoder().encode(JSON.stringify(data));
+    if (window.CompressionStream) {
+      try { return 'd' + b64url(await pipe(bytes, new CompressionStream('deflate-raw'))); } catch {}
+    }
+    return 'j' + b64url(bytes);
+  }
+  async function unpack(code) {
+    if (!/^[dj][A-Za-z0-9_-]+$/.test(code)) throw new Error('broken');
+    let bytes = unb64url(code.slice(1));
+    if (code[0] === 'd') {
+      if (!window.DecompressionStream) throw new Error('old');
+      bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+    }
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  }
+  // Compact payload: a card without a note is just its text (normalize() accepts both forms)
+  const compact = tabs => ({ version: 2, tabs: tabs.map(t => ({ name: t.name, cards: t.cards.map(c => c.note ? { text: c.text, note: c.note } : c.text) })) });
+  // The link must open on the OTHER device. A file:// page or a local dev server (localhost, 192.168.x.x, *.local)
+  // isn't reachable from there, so those fall back to the public site. Self-hosted copies on a real domain link to themselves.
+  const isLocalHost = h => /^(localhost|127\.|0\.0\.0\.0|\[?::1\]?$|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || h.endsWith('.local');
+  const linkBase = () => /^https?:$/.test(location.protocol) && !isLocalHost(location.hostname) ? location.origin + location.pathname : SITE_URL;
+
+  /* Share as link / QR dialog */
+  const shareDlg = $('#shareDlg'), picker = $('#picker'), qrBox = $('#qr'), sizeEl = $('#shareSize');
+  const copyLinkBtn = $('#copyLinkBtn'), shareLinkBtn = $('#shareLinkBtn');
+  let shareUrl = '', shareSeq = 0, shareTimer = 0, qrLib = null;
+
+  function buildPicker() {
+    const row = (cls, text) => {
+      const label = make('label', cls), input = make('input');
+      input.type = 'checkbox';
+      input.checked = true;
+      label.append(input, make('span', null, text));
+      return [label, input];
+    };
+    picker.replaceChildren(...state.tabs.filter(t => t.cards.length).map(t => {
+      const fs = make('fieldset');
+      const [headLabel, head] = row('pick-tab', `${t.name} · ${t.cards.length}`);
+      fs.append(headLabel);
+      fs._tab = t;
+      fs._inputs = t.cards.map(c => {
+        const [label, input] = row('pick-card', c.note.trim() || c.text.trim().split('\n')[0] || '(empty)');
+        input._card = c;
+        input.addEventListener('change', () => { fs._sync(); updateShare(); });
+        fs.append(label);
+        return input;
+      });
+      fs._sync = () => {
+        const n = fs._inputs.filter(i => i.checked).length;
+        head.checked = n === fs._inputs.length;
+        head.indeterminate = n > 0 && n < fs._inputs.length;
+      };
+      head.addEventListener('change', () => { fs._inputs.forEach(i => { i.checked = head.checked; }); fs._sync(); updateShare(); });
+      return fs;
+    }));
+  }
+  shareDlg.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+    picker.querySelectorAll('fieldset').forEach(fs => { fs._inputs.forEach(i => { i.checked = b.dataset.pick === 'all'; }); fs._sync(); });
+    updateShare();
+  }));
+  const selectedTabs = () => [...picker.querySelectorAll('fieldset')]
+    .map(fs => ({ name: fs._tab.name, cards: fs._inputs.filter(i => i.checked).map(i => i._card) }))
+    .filter(t => t.cards.length);
+
+  const setLinkButtons = on => { copyLinkBtn.disabled = shareLinkBtn.disabled = !on; };
+  function updateShare() {
+    setLinkButtons(false);
+    clearTimeout(shareTimer);
+    shareTimer = setTimeout(renderShare, 120);
+  }
+  async function renderShare() {
+    const seq = ++shareSeq;
+    const tabs = selectedTabs();
+    const n = tabs.reduce((s, t) => s + t.cards.length, 0);
+    qrBox.hidden = true;
+    shareUrl = '';
+    if (!n) { sizeEl.textContent = 'Select at least one card.'; setLinkButtons(false); return; }
+    const url = linkBase() + '#share=' + await pack(compact(tabs));
+    if (seq !== shareSeq) return;
+    const what = `${plural(n, 'card')} · link ${fmtBytes(url.length)}`;
+    if (url.length > LINK_MAX) {
+      sizeEl.textContent = `${what} – too long for a link (iPhone Safari stops at about 80 KB). Select fewer cards, or send the file: ··· → ${exportLabel.textContent.replace(' …', '')}.`;
+      setLinkButtons(false);
+      return;
+    }
+    shareUrl = url;
+    setLinkButtons(true);
+    if (url.length > QR_MAX) {
+      sizeEl.textContent = `${what} – too much for a QR code (about 2.9 KB max). Select fewer cards for a QR code, or copy the link. Some messengers cut long links – if it arrives broken, send the file instead.`;
+      return;
+    }
+    sizeEl.textContent = `${what} – scan the QR code with your other device, or copy the link.`;
+    drawQR(url, seq);
+  }
+
+  // The QR library is a local file, loaded on first use (and cached for offline use by the service worker)
+  function loadQR() {
+    if (window.qrcode) return Promise.resolve(window.qrcode);
+    return qrLib ||= new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'vendor/qrcode.js';
+      s.onload = () => window.qrcode ? resolve(window.qrcode) : reject();
+      s.onerror = () => { qrLib = null; s.remove(); reject(); };
+      document.head.appendChild(s);
+    });
+  }
+  async function drawQR(url, seq) {
+    let qr;
+    try {
+      qr = (await loadQR())(0, 'L');
+      qr.addData(url);
+      qr.make();
+    } catch {
+      if (seq === shareSeq) sizeEl.textContent += ' (The QR code can’t be shown right now – the link works anyway.)';
+      return;
+    }
+    if (seq !== shareSeq) return;
+    const n = qr.getModuleCount(), q = 4, size = n + 2 * q, NS = 'http://www.w3.org/2000/svg';
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + q} ${r + q}h1v1h-1z`;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'QR code of the share link');
+    const bg = document.createElementNS(NS, 'rect');
+    bg.setAttribute('width', size); bg.setAttribute('height', size); bg.setAttribute('fill', '#fff');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d); path.setAttribute('fill', '#000');
+    svg.append(bg, path);
+    qrBox.replaceChildren(svg);
+    qrBox.hidden = false;
+  }
+
+  $('#linkBtn').addEventListener('click', () => {
+    $('#shareVia').hidden = linkBase() !== SITE_URL || location.href.startsWith(SITE_URL);
+    closeMenu();
+    buildPicker();
+    shareLinkBtn.hidden = typeof navigator.share !== 'function';
+    shareDlg.showModal();
+    shareDlg.scrollTop = 0;
+    updateShare();
+  });
+  $('#shareClose').addEventListener('click', () => shareDlg.close());
+  copyLinkBtn.addEventListener('click', async () => {
+    if (!shareUrl) return;
+    try { await navigator.clipboard.writeText(shareUrl); }
+    catch {
+      const t = document.createElement('textarea');
+      t.value = shareUrl; t.style.position = 'fixed'; t.style.opacity = '0';
+      shareDlg.appendChild(t); t.select();
+      document.execCommand('copy'); t.remove();
+    }
+    copyLinkBtn.textContent = 'Copied ✓';
+    clearTimeout(copyLinkBtn._t);
+    copyLinkBtn._t = setTimeout(() => { copyLinkBtn.textContent = 'Copy link'; }, 1600);
+  });
+  shareLinkBtn.addEventListener('click', () => {
+    if (shareUrl) navigator.share({ title: 'Cardon bleu cards', url: shareUrl }).catch(() => {});
+  });
+
+  /* Import dialog: every import (file, link/QR) asks first. Nothing changes without a choice. */
+  const importDlg = $('#importDlg');
+  function showDialog(title, body, actions) {
+    $('#importTitle').textContent = title;
+    $('#importBody').replaceChildren(...body);
+    const btns = actions.map(a => {
+      const b = make('button', a.cls || 'btn-ghost', a.label);
+      b.type = 'button';
+      b.addEventListener('click', a.onClick);
+      return b;
+    });
+    $('#importActions').replaceChildren(...btns);
+    if (!importDlg.open) importDlg.showModal();
+    btns[0].focus(); // the first button is always the safe one (Cancel / Back / OK)
+  }
+  const closeImport = () => importDlg.close();
+  const showError = (title, text) => showDialog(title, [make('p', null, text)], [{ label: 'OK', cls: 'notice-btn', onClick: closeImport }]);
+  function countsBox(a, aLabel, b, bLabel) {
+    const box = make('div', 'counts');
+    for (const [n, label] of [[a, aLabel], [b, bLabel]]) {
+      const cell = make('div');
+      cell.append(make('b', null, n.toLocaleString('en')), make('span', null, label));
+      box.append(cell);
+    }
+    return box;
+  }
+
+  function askImport(next, source) {
+    const n = countCards(next), have = countCards(state);
+    showDialog('Import cards', [
+      make('p', 'muted', source), // plain text only: imported content is never rendered as HTML
+      countsBox(n, n === 1 ? 'card to import' : 'cards to import', have, have === 1 ? 'card here now' : 'cards here now'),
+      make('p', 'muted', 'Add: imported cards join the tab with the same name (or a new tab). Cards that already exist there are skipped. Replace: everything here is swapped for the imported cards.')
+    ], [
+      { label: 'Cancel', onClick: closeImport },
+      { label: 'Replace everything …', cls: 'btn-ghost danger', onClick: () => confirmReplace(next, source) },
+      { label: 'Add to my cards', cls: 'notice-btn', onClick: () => { closeImport(); runImport(next, 'add'); } }
+    ]);
+  }
+  function confirmReplace(next, source) {
+    const n = countCards(next), have = countCards(state);
+    showDialog('Replace everything?', [
+      make('p', 'warn', `All ${plural(have, 'card')} in ${plural(state.tabs.length, 'tab')} on this page will be removed and replaced by ${plural(n, 'imported card')}.`),
+      make('p', 'muted', 'A copy of your current cards stays in this browser. Undo brings them back – right after the import, or later via ··· → Undo last import.')
+    ], [
+      { label: 'Back', onClick: () => askImport(next, source) },
+      { label: 'Yes, replace everything', cls: 'notice-btn', onClick: () => { closeImport(); runImport(next, 'replace'); } }
+    ]);
+  }
+
+  // Add: tabs are matched by name, a card counts as a duplicate if text and note are the same (outer whitespace ignored)
+  function mergeInto(target, incoming) {
+    const key = c => c.text.trim() + '\u0000' + c.note.trim();
+    let added = 0, skipped = 0;
+    for (const t of incoming.tabs) {
+      let tab = target.tabs.find(x => x.name === t.name), isNew = false;
+      if (!tab) { tab = { id: uid(), name: t.name, cards: [] }; target.tabs.push(tab); isNew = true; }
+      const seen = new Set(tab.cards.map(key));
+      for (const c of t.cards) {
+        const k = key(c);
+        if (seen.has(k)) { skipped++; continue; }
+        seen.add(k);
+        tab.cards.push({ id: uid(), text: c.text, note: c.note });
+        added++;
+      }
+      if (isNew && !tab.cards.length) target.tabs = target.tabs.filter(x => x !== tab);
+    }
+    return { added, skipped };
+  }
+
+  function runImport(next, mode) {
+    const backup = JSON.stringify({ at: Date.now(), data: serialize() });
+    store.set(BACKUP_KEY, backup);
+    if (store.get(BACKUP_KEY) !== backup && mode === 'replace') {
+      showError('Nothing was replaced', 'There is no room left in this browser for a safety copy of your current cards. Export them first (··· menu), then try again.');
+      return;
+    }
+    let msg;
+    if (mode === 'replace') {
+      state = next;
+      msg = `Replaced with ${plural(countCards(next), 'card')}.`;
+    } else {
+      const { added, skipped } = mergeInto(state, next);
+      msg = added ? `Added ${plural(added, 'card')}${skipped ? ` · ${skipped} already there` : ''}.`
+                  : `Nothing new – ${skipped === 1 ? 'the card was' : `all ${skipped} cards were`} already there.`;
+    }
+    renderTabs();
+    renderCards();
+    save();
+    ensureVisible(false);
+    updateUndo();
+    showToast(msg, true);
+  }
+
+  /* Undo the last import */
+  const undoImportBtn = $('#undoImportBtn'), toast = $('#toast');
+  const readBackup = () => { try { const b = JSON.parse(store.get(BACKUP_KEY)); const s = b && normalize(b.data); return s ? { at: b.at, state: s } : null; } catch { return null; } };
+  const updateUndo = () => { undoImportBtn.hidden = !readBackup(); };
+  function restoreBackup() {
+    const b = readBackup();
+    hideToast();
+    if (!b) { updateUndo(); return; }
+    state = b.state;
+    renderTabs();
+    renderCards();
+    save();
+    ensureVisible(false);
+    store.del(BACKUP_KEY);
+    updateUndo();
+    showToast('Import undone – your previous cards are back.', false);
+  }
+  undoImportBtn.addEventListener('click', () => {
+    closeMenu();
+    const b = readBackup();
+    if (!b) { updateUndo(); return; }
+    const when = new Date(b.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    showDialog('Undo last import?', [
+      make('p', 'warn', `This brings back the ${plural(countCards(b.state), 'card')} you had before the import on ${when}. Anything you changed since then is lost.`)
+    ], [
+      { label: 'Cancel', onClick: closeImport },
+      { label: 'Undo import', cls: 'notice-btn', onClick: () => { closeImport(); restoreBackup(); } }
+    ]);
+  });
+  let toastTimer = 0;
+  function showToast(text, undo) {
+    $('#toastText').textContent = text;
+    $('#toastUndo').hidden = !undo;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, undo ? 12000 : 4000);
+  }
+  function hideToast() { clearTimeout(toastTimer); toast.hidden = true; }
+  $('#toastUndo').addEventListener('click', restoreBackup);
+  $('#toastClose').addEventListener('click', hideToast);
+
+  // Clicking the backdrop closes the small dialogs (same as Cancel)
+  [shareDlg, importDlg].forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+
+  /* Import from a link: <page>#share=… The fragment is removed from the address bar right away. */
+  async function importFromLink() {
+    if (!location.hash.startsWith('#share=')) return;
+    const code = location.hash.slice(7);
+    history.replaceState(null, '', location.pathname + location.search);
+    let next = null, why = 'broken';
+    try { next = normalize(await unpack(code)); } catch (e) { if (e?.message === 'old') why = 'old'; }
+    if (!next || !countCards(next)) {
+      showError('Can’t import this link', why === 'old'
+        ? 'This browser is too old to unpack the link. Nothing was changed. Update the browser, or send the cards as a file instead.'
+        : 'The link is incomplete or damaged, so nothing was changed. Some messengers cut long links – in that case send the cards as a file instead.');
+      return;
+    }
+    askImport(next, 'This link contains cards from Cardon bleu.');
+  }
+  addEventListener('hashchange', importFromLink);
 
   const help = $('#help');
   $('#helpBtn').addEventListener('click', () => { closeMenu(); help.showModal(); help.scrollTop = 0; markToc(); });
@@ -1438,15 +1935,10 @@
     fileIn.value = '';
     if (!file) return;
     let next = null;
-    try { next = normalize(JSON.parse(await file.text())); } catch {}
-    if (!next) { alert('This file doesn’t look like a backup from this page.'); return; }
-    const n = next.tabs.reduce((s, t) => s + t.cards.length, 0);
-    if (!confirm(`Import ${next.tabs.length} tab${next.tabs.length > 1 ? 's' : ''} with ${n} card${n === 1 ? '' : 's'}?\nThis replaces everything currently on this page.`)) return;
-    state = next;
-    renderTabs();
-    renderCards();
-    save();
-    ensureVisible(false);
+    if (file.size <= 20e6) try { next = normalize(JSON.parse(await file.text())); } catch {}
+    if (!next) { showError('Can’t import this file', 'It doesn’t look like a Cardon bleu backup. Nothing was changed.'); return; }
+    if (!countCards(next)) { showError('Nothing to import', 'This backup contains no cards. Nothing was changed.'); return; }
+    askImport(next, `“${file.name}” contains cards from Cardon bleu.`);
   });
 
   /* ---------- Online version: installable & offline (HTTPS/localhost only, inactive on file://) ---------- */
@@ -1466,6 +1958,8 @@
   renderCards();
   updateFades();
   ensureVisible(false);
+  updateUndo();
+  importFromLink();
   document.fonts?.ready.then(() => { movePill(false); updateFades(); });
   addEventListener('resize', () => {
     movePill(false);

@@ -9,13 +9,15 @@ A tiny pinboard for text you copy again and again. Put each snippet on a card, s
 - On phones and tablets, the big + creates a card from your clipboard (or an empty one if it is empty)
 - Tabs for sorting; drag cards to reorder them or drop them on a tab to move them
 - A short note on every card
+- Move cards between phone and computer with a link or QR code – the cards travel inside the link, nothing is uploaded
+- Every import asks first: add to your cards (duplicates are skipped) or replace everything, with undo
 - Light and dark mode
 - Can be installed as an app and works offline
 - No account, no server and no tracking. Everything stays in your browser
 
 ## How it works
 
-The whole app is a single `index.html` with no dependencies and no build step. It uses the system fonts, so no third-party requests are made. Cards are saved in the browser's `localStorage`. That means:
+The whole app is a single `index.html` with no build step. The only third-party code is a small QR code library (`vendor/qrcode.js`, MIT), served from the same host and loaded only when you share as a QR code. The menu icons come from [Lucide](https://lucide.dev) (ISC license) and are inlined as SVG. It uses the system fonts, so no third-party requests are made. Cards are saved in the browser's `localStorage`. That means:
 
 - Your cards stay on your device and are never uploaded.
 - They belong to one browser on one device and one web address. A different browser, device or URL starts empty.
@@ -32,6 +34,7 @@ index.html            the app
 manifest.webmanifest  app name and icons for installing
 sw.js                 service worker (offline cache)
 icons/                favicon, app icons and the social preview image
+vendor/qrcode.js      QR code generator (qrcode-generator 2.0.4 by Kazuhiko Arase, MIT)
 robots.txt            search engine rules
 sitemap.xml           sitemap for search engines
 .htaccess             security headers and caching (Apache / LiteSpeed)
@@ -52,6 +55,8 @@ Export creates a JSON file:
 ```json
 { "version": 2, "activeIndex": 0, "tabs": [ { "name": "Snippets", "cards": [ { "note": "…", "text": "…" } ] } ] }
 ```
+
+Share links use the same data in a compact form: cards without a note are plain strings. The JSON is compressed (deflate-raw), base64url-encoded and put after `#share=` in the URL fragment, which browsers never send to the server. A `d` prefix marks compressed data, `j` plain JSON.
 
 ## License
 
