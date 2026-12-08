@@ -899,7 +899,7 @@
             <dl class="h-rows">
               <dt>Round button on a card</dt><dd>Copy its content</dd>
               <dt><kbd>⌘ V</kbd> / <kbd>Ctrl V</kbd> outside a card</dt><dd>Paste the clipboard as a new card</dd>
-              <dt>Big + on phone / tablet</dt><dd>New card from the clipboard – empty card if there is none</dd>
+              <dt>Big + on phone / tablet</dt><dd>New card from the clipboard – empty card if there is none. iPhone / iPad: always an empty card, paste with a long press → <i>Paste</i></dd>
               <dt><kbd>Tab</kbd> in a card</dt><dd>Insert spaces</dd>
               <dt><kbd>Esc</kbd></dt><dd>Leave the card</dd>
               <dt><kbd>Enter</kbd> in the note</dt><dd>Jump to the content</dd>
@@ -951,7 +951,7 @@
 
 <script>
 (() => {
-  const APP_VERSION = '1.4.0';
+  const APP_VERSION = '1.4.1';
   const REPO_URL = 'https://github.com/storygraphers/cardon-bleu';
   const KEY = 'cardon-bleu';
   const LEGACY_KEYS = ['copy-ready-cards', 'snippet-cards-v2', 'snippet-cards-v1']; // read once, from the project's earlier names
@@ -1350,11 +1350,15 @@
   }
 
   /* Big +: on touch devices it first tries the clipboard (no keyboard shortcut to paste there).
-     Desktop (fine pointer) keeps the plain empty card. */
+     Desktop (fine pointer) keeps the plain empty card.
+     iPhone/iPad: always an empty card. iOS shows its own "Paste" bubble on every clipboard read,
+     even when the clipboard is empty, and a page cannot check that beforehand. */
   const touchUI = matchMedia('(pointer: coarse)');
+  const isIOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    || /iPhone|iPad|iPod/.test(navigator.userAgent);
   let readingClipboard = false;
   $('#addBtn').addEventListener('click', async () => {
-    if (!touchUI.matches || !navigator.clipboard?.readText) { addEmptyCard(); return; }
+    if (!touchUI.matches || isIOS || !navigator.clipboard?.readText) { addEmptyCard(); return; }
     if (readingClipboard) return; // iOS shows its own "Paste" bubble; ignore repeated taps meanwhile
     readingClipboard = true;
     let text = '';
@@ -1362,6 +1366,16 @@
     readingClipboard = false;
     if (text) addTextCard(text, 'center');
     else addEmptyCard('center');
+  });
+
+  /* Tapping empty space leaves the active card. Desktop browsers do this by themselves,
+     iOS keeps the focus when the tap lands on something that cannot take focus. */
+  document.addEventListener('pointerdown', e => {
+    const a = document.activeElement;
+    if (!a || !grid.contains(a)) return;
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t || t.closest('.card, button, a, input, textarea, select, label, [contenteditable], dialog, .menu, .sheet')) return;
+    a.blur();
   });
 
   /* ---------- Paste on the page: Cmd/Ctrl+V outside any text field creates a new card ---------- */
