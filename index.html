@@ -1227,7 +1227,16 @@
   ['pointerdown', 'focusin', 'wheel', 'input'].forEach(t => document.addEventListener(t, nudge, { passive: true }));
 
   /* ---------- Cards ---------- */
-  const autosize = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+  // Setting the height to 'auto' shrinks the page for a moment and the browser jumps up (Safari).
+  // Hold the page height while measuring and keep the scroll position.
+  const autosize = ta => {
+    const y = window.scrollY, body = document.body;
+    body.style.minHeight = document.documentElement.scrollHeight + 'px';
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
+    body.style.minHeight = '';
+    if (window.scrollY !== y) window.scrollTo(0, y);
+  };
 
   function createCard(c, tab) {
     const el = tpl.content.firstElementChild.cloneNode(true);
