@@ -6,7 +6,7 @@ A tiny pinboard for text you copy again and again. Put each snippet on a card, s
 
 - One click copies a card
 - Press ⌘V / Ctrl+V anywhere outside a card to turn your clipboard into a new card
-- On phones and tablets, the big + creates a card from your clipboard (or an empty one if it is empty)
+- On Android phones and tablets, the big + creates a card from your clipboard (or an empty one if it is empty); on iPhone/iPad it always adds an empty card, because iOS would show its Paste bubble on every tap
 - Tabs for sorting; drag cards to reorder them or drop them on a tab to move them
 - A short note on every card
 - Move cards between phone and computer with a link or QR code – the cards travel inside the link, nothing is uploaded
